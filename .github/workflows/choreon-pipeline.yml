@@ -1,0 +1,45 @@
+name: "Choreon - Pipeline"
+
+on:
+  push:
+    branches:
+      - "master"
+
+jobs:
+  deploy:
+    name: Deploy Site into Choreon
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+
+
+      # The choreonx installer refuses to run on Node < 22.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Project Dependencies
+        shell: bash
+        run: |
+          cd "."
+          if [ -f package-lock.json ]; then npm ci; \
+          elif [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile; \
+          elif [ -f yarn.lock ]; then corepack enable && yarn install --frozen-lockfile; \
+          else echo "No lockfile found, skipping install"; fi
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y curl
+          curl -fsSL https://public.choreon.dev/artifacts/choreon-cli/choreonx-staging/install-stg-latest.sh -o /tmp/choreon-install.sh
+          bash /tmp/choreon-install.sh
+
+      - name: Deploy
+        env:
+          CHOREON_TOKEN: ${{ secrets.CHOREON_TOKEN }}
+          CHOREON_SANDBOX: ${{ secrets.CHOREON_SANDBOX }}
+        run: choreon-stg pipeline deploy
