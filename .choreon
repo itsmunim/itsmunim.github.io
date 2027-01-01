@@ -1,2 +1,4 @@
-timestamp: "1/1/2027, 2:20:44 PM" targets:
-  - id: "5ebb8f79-7e86-4666-872f-2c9a065e2859" type: "site"
+timestamp: "2027-01-01T16:42:06.316Z"
+targets:
+  - id: "74a5b235-b163-474d-8423-7b6a5e014a33"
+    type: "site"
